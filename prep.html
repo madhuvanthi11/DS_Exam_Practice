@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DS Quest — Distributed Systems Exam Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --glow: 0 0 20px rgba(0,229,255,0.3);
+    --glow2: 0 0 20px rgba(124,58,237,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(124,58,237,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(0,229,255,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Grid background */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: 
+      linear-gradient(rgba(42,58,85,0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42,58,85,0.3) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== HEADER ===== */
+  .game-header {
+    text-align: center;
+    padding: 40px 0 30px;
+  }
+
+  .game-logo {
+    font-size: clamp(36px, 8vw, 64px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .game-subtitle {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* ===== UNIT SELECTOR ===== */
+  .unit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 30px;
+  }
+
+  .unit-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .unit-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    transition: opacity 0.25s;
+    opacity: 0.6;
+  }
+
+  .unit-card.u1::before { background: linear-gradient(90deg, var(--accent), #0088ff); }
+  .unit-card.u2::before { background: linear-gradient(90deg, var(--accent2), #e879f9); }
+  .unit-card.u3::before { background: linear-gradient(90deg, var(--accent3), #06b6d4); }
+  .unit-card.uall::before { background: linear-gradient(90deg, var(--warn), #f97316); }
+
+  .unit-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: var(--glow);
+  }
+
+  .unit-card:hover::before { opacity: 1; }
+
+  .unit-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .unit-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .unit-topics {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .unit-badge {
+    display: inline-block;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    margin-top: 14px;
+  }
+
+  /* ===== MODE SELECTOR ===== */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 28px;
+  }
+
+  .mode-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: center;
+  }
+
+  .mode-card:hover {
+    border-color: var(--accent2);
+    box-shadow: var(--glow2);
+    transform: translateY(-2px);
+  }
+
+  .mode-icon { font-size: 32px; margin-bottom: 10px; }
+  .mode-name { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+  .mode-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* ===== HUD / STATUS BAR ===== */
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .hud-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+  }
+
+  .hud-label { color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .hud-val { color: var(--text); font-weight: 700; font-size: 14px; }
+  .hud-val.good { color: var(--accent3); }
+  .hud-val.warn { color: var(--warn); }
+  .hud-val.bad { color: var(--danger); }
+
+  .hud-sep { flex: 1; }
+
+  /* Progress bar */
+  .progress-wrap {
+    flex: 1;
+    min-width: 120px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  /* ===== QUESTION CARD ===== */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .q-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .q-badge.unit1 { background: rgba(0,229,255,0.1); color: var(--accent); border: 1px solid rgba(0,229,255,0.2); }
+  .q-badge.unit2 { background: rgba(124,58,237,0.15); color: #a78bfa; border: 1px solid rgba(124,58,237,0.3); }
+  .q-badge.unit3 { background: rgba(16,185,129,0.1); color: var(--accent3); border: 1px solid rgba(16,185,129,0.2); }
+
+  .q-diff {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .q-diff.easy { background: rgba(16,185,129,0.1); color: var(--accent3); }
+  .q-diff.medium { background: rgba(245,158,11,0.1); color: var(--warn); }
+  .q-diff.hard { background: rgba(239,68,68,0.1); color: var(--danger); }
+
+  .q-number {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .question-text {
+    font-size: clamp(16px, 3vw, 20px);
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    color: var(--text);
+  }
+
+  /* ===== OPTIONS ===== */
+  .options-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-letter {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--border);
+    border-radius: 6px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent2);
+    background: rgba(124,58,237,0.05);
+    transform: translateX(4px);
+  }
+
+  .option-btn:hover:not(:disabled) .option-letter {
+    background: var(--accent2);
+    color: white;
+  }
+
+  .option-btn.correct {
+    border-color: var(--accent3);
+    background: rgba(16,185,129,0.08);
+    animation: correctPulse 0.5s ease;
+  }
+
+  .option-btn.correct .option-letter {
+    background: var(--accent3);
+    color: white;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--danger);
+    background: rgba(239,68,68,0.08);
+    animation: wrongShake 0.4s ease;
+  }
+
+  .option-btn.wrong .option-letter {
+    background: var(--danger);
+    color: white;
+  }
+
+  .option-btn.reveal {
+    border-color: var(--accent3);
+    background: rgba(16,185,129,0.05);
+    opacity: 0.7;
+  }
+
+  .option-btn:disabled { cursor: not-allowed; }
+
+  @keyframes correctPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  /* ===== FEEDBACK ===== */
+  .feedback-box {
+    margin-top: 20px;
+    padding: 18px 22px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    animation: fadeIn 0.3s ease;
+    display: none;
+  }
+
+  .feedback-box.show { display: block; }
+
+  .feedback-box.correct {
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.25);
+  }
+
+  .feedback-box.wrong {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.2);
+  }
+
+  .feedback-icon { font-size: 20px; margin-right: 8px; }
+  .feedback-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+  .feedback-body { color: var(--muted); }
+
+  /* ===== TIMER ===== */
+  .timer-ring {
+    width: 56px;
+    height: 56px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .timer-svg { transform: rotate(-90deg); }
+  .timer-track { fill: none; stroke: var(--border); stroke-width: 4; }
+  .timer-fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 138.2;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear, stroke 0.3s;
+  }
+
+  .timer-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* ===== NEXT BUTTON ===== */
+  .next-btn {
+    display: none;
+    margin-top: 20px;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent2), #4f46e5);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.5px;
+  }
+
+  .next-btn:hover { transform: translateY(-2px); box-shadow: var(--glow2); }
+  .next-btn.show { display: block; animation: fadeIn 0.3s ease; }
+
+  /* ===== RESULTS ===== */
+  .results-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    margin: 20px 0;
+  }
+
+  .score-ring {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring-track { fill: none; stroke: var(--border); stroke-width: 10; }
+  .score-ring-fill {
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-dasharray: 345.6;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .score-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-pct {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .score-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .grade-text {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .grade-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin: 24px 0;
+    flex-wrap: wrap;
+  }
+
+  .stat-item { text-align: center; }
+  .stat-val { font-size: 28px; font-weight: 800; }
+  .stat-label { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+
+  .btn {
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), #4f46e5);
+    color: white;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--glow2); }
+
+  .btn-secondary {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ===== REVIEW SCREEN ===== */
+  .review-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 14px;
+    border-left: 4px solid var(--border);
+  }
+
+  .review-item.r-correct { border-left-color: var(--accent3); }
+  .review-item.r-wrong { border-left-color: var(--danger); }
+
+  .review-q { font-size: 14px; font-weight: 600; margin-bottom: 12px; line-height: 1.5; }
+  .review-answers { font-size: 13px; line-height: 1.8; }
+  .review-user { color: var(--danger); }
+  .review-correct-a { color: var(--accent3); }
+  .review-exp { color: var(--muted); font-size: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); line-height: 1.6; }
+
+  /* ===== FLASHCARD MODE ===== */
+  .flashcard {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    cursor: pointer;
+    perspective: 800px;
+    position: relative;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    text-align: center;
+  }
+
+  .flashcard:hover { border-color: var(--accent2); box-shadow: var(--glow2); }
+
+  .flashcard-inner {
+    transition: transform 0.5s ease;
+    transform-style: preserve-3d;
+    width: 100%;
+    position: relative;
+  }
+
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+
+  .flashcard-front, .flashcard-back {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .flashcard-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fc-hint {
+    position: absolute;
+    bottom: 14px;
+    right: 18px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .fc-term {
+    font-size: clamp(20px, 5vw, 32px);
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.3;
+  }
+
+  .fc-definition {
+    font-size: clamp(14px, 2.5vw, 18px);
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .fc-nav {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 20px;
+    align-items: center;
+  }
+
+  .fc-counter {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* ===== SECTION TITLE ===== */
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 16px;
+  }
+
+  .page-title {
+    font-size: clamp(24px, 5vw, 36px);
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .page-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    transition: color 0.2s;
+  }
+
+  .back-link:hover { color: var(--accent); }
+
+  /* ===== STREAK ===== */
+  .streak-fire {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 500px) {
+    #app { padding: 12px; }
+    .question-card { padding: 20px; }
+    .results-card { padding: 24px; }
+  }
+
+  /* Category label */
+  .cat-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    background: rgba(124,58,237,0.15);
+    border-radius: 4px;
+    font-size: 11px;
+    color: #a78bfa;
+    font-family: 'Space Mono', monospace;
+    margin-right: 6px;
+  }
+
+  /* Confetti canvas */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div id="app">
+
+  <!-- SCREEN: HOME -->
+  <div id="screen-home" class="screen active">
+    <div class="game-header">
+      <div class="game-logo">DS QUEST</div>
+      <div class="game-subtitle">23CSE312 · Distributed Systems · Exam Prep</div>
+    </div>
+
+    <div class="section-title">Choose a Unit</div>
+    <div class="unit-grid">
+      <div class="unit-card u1" onclick="selectUnit(1)">
+        <div class="unit-number">Unit I</div>
+        <div class="unit-title">Foundations & Communication</div>
+        <div class="unit-topics">DS Models · Shared Memory · Message Passing · RPC · Cloud Computing · Edge Computing</div>
+        <div class="unit-badge">15 questions</div>
+      </div>
+      <div class="unit-card u2" onclick="selectUnit(2)">
+        <div class="unit-number">Unit II</div>
+        <div class="unit-title">Synchronization & Algorithms</div>
+        <div class="unit-topics">Lamport Clocks · Mutual Exclusion · Leader Election · Deadlock · Paxos · Consensus</div>
+        <div class="unit-badge">20 questions</div>
+      </div>
+      <div class="unit-card u3" onclick="selectUnit(3)">
+        <div class="unit-number">Unit III</div>
+        <div class="unit-title">Consistency, Fault Tolerance & DFS</div>
+        <div class="unit-topics">Consistency Models · Replication · Fault Tolerance · 2PC · DFS · HDFS · MapReduce</div>
+        <div class="unit-badge">18 questions</div>
+      </div>
+      <div class="unit-card uall" onclick="selectUnit(0)">
+        <div class="unit-number">Full Syllabus</div>
+        <div class="unit-title">All Units — Exam Mode</div>
+        <div class="unit-topics">Mixed questions from all three units. Best for final exam prep.</div>
+        <div class="unit-badge">53 questions</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: MODE SELECT -->
+  <div id="screen-mode" class="screen">
+    <span class="back-link" onclick="showScreen('home')">← Back</span>
+    <div class="page-title" id="mode-unit-title">Unit I</div>
+    <div class="page-sub">How do you want to study?</div>
+
+    <div class="mode-grid">
+      <div class="mode-card" onclick="startMode('quiz')">
+        <div class="mode-icon">⚡</div>
+        <div class="mode-name">Quick Quiz</div>
+        <div class="mode-desc">10 random questions. 30 sec each. Test your knowledge fast.</div>
+      </div>
+      <div class="mode-card" onclick="startMode('timed')">
+        <div class="mode-icon">⏱️</div>
+        <div class="mode-name">Timed Exam</div>
+        <div class="mode-desc">20 questions, 20 sec each. Simulate real exam pressure.</div>
+      </div>
+      <div class="mode-card" onclick="startMode('all')">
+        <div class="mode-icon">📚</div>
+        <div class="mode-name">Full Practice</div>
+        <div class="mode-desc">All questions, no timer. Study at your own pace.</div>
+      </div>
+      <div class="mode-card" onclick="startMode('flash')">
+        <div class="mode-icon">🃏</div>
+        <div class="mode-name">Flashcards</div>
+        <div class="mode-desc">Key terms and definitions. Flip to reveal answers.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: QUIZ -->
+  <div id="screen-quiz" class="screen">
+    <span class="back-link" onclick="confirmExit()">← Quit</span>
+
+    <div class="hud" id="quiz-hud">
+      <div class="hud-item">
+        <span class="hud-label">Score</span>
+        <span class="hud-val good" id="hud-score">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Streak</span>
+        <span class="hud-val" id="hud-streak">🔥 0</span>
+      </div>
+      <div class="hud-item progress-wrap">
+        <div class="progress-fill" id="hud-progress" style="width:0%"></div>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Q</span>
+        <span class="hud-val" id="hud-qnum">1/10</span>
+      </div>
+      <div class="timer-ring" id="timer-ring">
+        <svg width="56" height="56" viewBox="0 0 56 56" class="timer-svg">
+          <circle cx="28" cy="28" r="22" class="timer-track"/>
+          <circle cx="28" cy="28" r="22" class="timer-fill" id="timer-fill"/>
+        </svg>
+        <div class="timer-text" id="timer-text">30</div>
+      </div>
+    </div>
+
+    <div class="question-card" id="question-card">
+      <div class="q-meta">
+        <span class="q-badge" id="q-unit-badge">Unit 1</span>
+        <span class="q-diff" id="q-diff-badge">Easy</span>
+        <span class="q-number" id="q-number">Q1</span>
+      </div>
+      <div class="question-text" id="question-text">Loading...</div>
+      <div class="options-grid" id="options-grid"></div>
+      <div class="feedback-box" id="feedback-box">
+        <div class="feedback-title" id="feedback-title"></div>
+        <div class="feedback-body" id="feedback-body"></div>
+      </div>
+    </div>
+
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+
+  <!-- SCREEN: FLASHCARDS -->
+  <div id="screen-flash" class="screen">
+    <span class="back-link" onclick="showScreen('mode')">← Back</span>
+    <div class="page-title">Flashcards</div>
+    <div class="page-sub">Click the card to flip · Learn key terms</div>
+
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="flashcard-inner" id="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="fc-term" id="fc-term">Term</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="fc-definition" id="fc-definition">Definition</div>
+        </div>
+      </div>
+      <div class="fc-hint">CLICK TO FLIP</div>
+    </div>
+
+    <div class="fc-nav">
+      <button class="btn btn-secondary" onclick="fcPrev()">← Prev</button>
+      <span class="fc-counter" id="fc-counter">1 / 30</span>
+      <button class="btn btn-primary" onclick="fcNext()">Next →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: RESULTS -->
+  <div id="screen-results" class="screen">
+    <div class="results-card">
+      <div class="score-ring">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="55" class="score-ring-track" transform="rotate(-90 70 70)"/>
+          <circle cx="70" cy="70" r="55" class="score-ring-fill" id="result-ring" transform="rotate(-90 70 70)" stroke-dashoffset="345.6"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-pct" id="result-pct">0%</div>
+          <div class="score-label">Score</div>
+        </div>
+      </div>
+
+      <div class="grade-text" id="result-grade">Loading...</div>
+      <div class="grade-sub" id="result-sub">...</div>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-val" style="color:var(--accent3)" id="stat-correct">0</div>
+          <div class="stat-label">Correct</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" style="color:var(--danger)" id="stat-wrong">0</div>
+          <div class="stat-label">Wrong</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" style="color:var(--warn)" id="stat-streak">0</div>
+          <div class="stat-label">Best Streak</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="reviewAnswers()">Review Answers</button>
+        <button class="btn btn-secondary" onclick="showScreen('mode')">Play Again</button>
+        <button class="btn btn-secondary" onclick="showScreen('home')">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: REVIEW -->
+  <div id="screen-review" class="screen">
+    <span class="back-link" onclick="showScreen('results')">← Back to Results</span>
+    <div class="page-title">Answer Review</div>
+    <div class="page-sub">See what you got right and wrong</div>
+    <div id="review-list"></div>
+  </div>
+
+</div>
+
+<script>
+// ==================== QUESTION BANK ====================
+
+const questions = [
+  // ===== UNIT 1: Foundations & Communication =====
+  {
+    unit: 1,
+    diff: 'easy',
+    topic: 'DS Basics',
+    q: "According to Tanenbaum, a distributed system is best defined as:",
+    opts: [
+      "A single computer with multiple processors sharing memory",
+      "A collection of independent computers that appear to users as a single coherent system",
+      "Multiple computers running the same operating system",
+      "A cluster of tightly-coupled machines with a shared global clock"
+    ],
+    ans: 1,
+    exp: "Tanenbaum's classic definition: a distributed system is a collection of independent computers that appear to its users as a single coherent system. The key properties are independence and coherence."
+  },
+  {
+    unit: 1,
+    diff: 'easy',
+    topic: 'DS Basics',
+    q: "Which of the following is NOT a primary goal of distributed systems?",
+    opts: [
+      "Scalability",
+      "Fault tolerance",
+      "Single point of control",
+      "Resource sharing"
+    ],
+    ans: 2,
+    exp: "A single point of control creates a bottleneck and single point of failure — exactly what distributed systems aim to avoid. The four primary goals are: performance, scalability, availability/fault-tolerance, and resource sharing."
+  },
+  {
+    unit: 1,
+    diff: 'medium',
+    topic: 'Communication Models',
+    q: "In message passing, what is the key difference between synchronous and asynchronous communication?",
+    opts: [
+      "Synchronous uses more bandwidth than asynchronous",
+      "In synchronous, the sender blocks until the message is received; in asynchronous, the sender continues immediately",
+      "Asynchronous guarantees delivery while synchronous does not",
+      "Synchronous is used only in LAN networks"
+    ],
+    ans: 1,
+    exp: "Synchronous (blocking) communication: sender waits until recipient is ready or has received the message. Asynchronous (non-blocking): sender fires the message and continues execution. Asynchronous has better throughput but is harder to reason about."
+  },
+  {
+    unit: 1,
+    diff: 'medium',
+    topic: 'RPC',
+    q: "Remote Procedure Calls (RPC) differ from regular function calls primarily because:",
+    opts: [
+      "RPC is only used in object-oriented programming",
+      "RPC calls execute faster than local calls",
+      "RPC involves network communication and potential failures like network errors and server crashes",
+      "RPC always requires synchronous execution"
+    ],
+    ans: 2,
+    exp: "Unlike local calls, RPCs must handle network latency, partial failures (server may crash mid-execution), message loss, and serialization/deserialization (marshalling) of parameters. This makes distributed programming fundamentally harder than local programming."
+  },
+  {
+    unit: 1,
+    diff: 'easy',
+    topic: 'Cloud Computing',
+    q: "In cloud service models, which option is CORRECT about IaaS, PaaS, and SaaS?",
+    opts: [
+      "IaaS provides raw hardware; PaaS adds development platform; SaaS delivers complete software",
+      "SaaS provides raw hardware; IaaS adds development platform; PaaS delivers complete software",
+      "All three models provide the same level of abstraction",
+      "PaaS provides raw hardware; SaaS adds development platform; IaaS delivers complete software"
+    ],
+    ans: 0,
+    exp: "IaaS (e.g., AWS EC2): raw compute, storage, networking. PaaS (e.g., Google App Engine): runtime + tools for building apps. SaaS (e.g., Google Docs): fully functional software over the internet. Each layer abstracts more from the user."
+  },
+  {
+    unit: 1,
+    diff: 'medium',
+    topic: 'Cloud Computing',
+    q: "Which cloud deployment model is exclusively used by a single organization and may be hosted on-premise or by a third party?",
+    opts: ["Public Cloud", "Community Cloud", "Hybrid Cloud", "Private Cloud"],
+    ans: 3,
+    exp: "Private cloud is dedicated to one organization, offering better security and control. It can be on-premise (org owns hardware) or hosted by a third party. Hybrid cloud combines public and private. Community cloud is shared among organizations with similar needs."
+  },
+  {
+    unit: 1,
+    diff: 'medium',
+    topic: 'Edge Computing',
+    q: "What is the PRIMARY motivation for edge computing over traditional cloud computing?",
+    opts: [
+      "Edge computing is cheaper to deploy than cloud computing",
+      "Edge computing processes data near the source to reduce latency and bandwidth usage",
+      "Edge computing provides infinite storage capacity",
+      "Edge computing eliminates the need for internet connectivity"
+    ],
+    ans: 1,
+    exp: "The main driver for edge computing is low latency — critical for autonomous vehicles, real-time healthcare, industrial IoT. Processing at the edge also reduces bandwidth (only important data goes to cloud) and improves reliability for real-time applications."
+  },
+  {
+    unit: 1,
+    diff: 'hard',
+    topic: 'Communication Models',
+    q: "Persistent communication differs from transient communication in that:",
+    opts: [
+      "Persistent communication is always faster",
+      "Persistent communication stores the message even if the recipient is not running at send time",
+      "Transient communication requires both sender and receiver to be active simultaneously",
+      "Both B and C are correct"
+    ],
+    ans: 3,
+    exp: "Both are correct! Transient communication (like TCP sockets) requires both processes to be alive — the message is discarded if the receiver isn't running. Persistent communication (like email/message queues) stores the message at intermediate servers until the receiver collects it."
+  },
+  {
+    unit: 1,
+    diff: 'easy',
+    topic: 'Shared Memory vs Message Passing',
+    q: "In a shared memory system, how do processes communicate?",
+    opts: [
+      "By sending messages over a network",
+      "By reading and writing to common memory locations",
+      "By making remote procedure calls",
+      "By exchanging files through a distributed file system"
+    ],
+    ans: 1,
+    exp: "Shared memory: processes communicate by reading/writing to common (shared) memory regions. This requires synchronization mechanisms (locks, semaphores) to prevent race conditions. In contrast, message passing systems have no shared memory — all communication is via explicit messages."
+  },
+  {
+    unit: 1,
+    diff: 'hard',
+    topic: 'DS Basics',
+    q: "Which characteristic makes distributed systems fundamentally different from centralized systems?",
+    opts: [
+      "Distributed systems are always faster",
+      "Distributed systems have no global clock — each node has its own clock that may drift",
+      "Distributed systems always have more storage",
+      "Distributed systems use a single operating system"
+    ],
+    ans: 1,
+    exp: "The absence of a global clock is a fundamental challenge. Clocks on different machines drift at different rates (clock skew/drift), making it impossible to know the true global time order of events. This is why logical clocks (Lamport, Vector clocks) are needed."
+  },
+  {
+    unit: 1,
+    diff: 'medium',
+    topic: 'Edge Computing',
+    q: "Fog computing is related to edge computing in that:",
+    opts: [
+      "Fog computing is a replacement for edge computing",
+      "Fog computing extends cloud computing to the edge of the network, acting as an intermediary layer",
+      "Fog computing only works in outdoor environments",
+      "Fog computing is a type of cloud deployment model"
+    ],
+    ans: 1,
+    exp: "Fog computing (coined by Cisco) places computing resources at the network edge, between end devices and the cloud. It's an intermediate layer that handles time-sensitive tasks locally while sending less urgent data to the cloud — essentially a formalization of the edge computing concept."
+  },
+  {
+    unit: 1,
+    diff: 'easy',
+    topic: 'DS History',
+    q: "Google File System (GFS) and MapReduce were primarily developed to address what need?",
+    opts: [
+      "Personal computing for home users",
+      "Handling billions of requests and processing massive datasets at Google's scale",
+      "Replacing traditional database management systems",
+      "Providing cloud services to third-party customers"
+    ],
+    ans: 1,
+    exp: "GFS and MapReduce emerged in the 2000s as Google needed to index the entire web and serve billions of searches. These systems handle petabytes of data across thousands of commodity servers — they pioneered the big data distributed computing era."
+  },
+  {
+    unit: 1,
+    diff: 'medium',
+    topic: 'Communication Models',
+    q: "Berkeley Sockets provide which type of communication abstraction?",
+    opts: [
+      "Persistent asynchronous communication",
+      "Message-oriented transient communication at the transport layer",
+      "Remote procedure call abstraction",
+      "Shared memory abstraction"
+    ],
+    ans: 1,
+    exp: "Berkeley Sockets are a low-level interface for the transport layer (TCP/UDP). They provide transient communication — messages exist only while both processes are running. Key socket primitives: socket(), bind(), listen(), accept(), connect(), send(), recv()."
+  },
+  {
+    unit: 1,
+    diff: 'hard',
+    topic: 'Cloud vs Edge',
+    q: "In comparing Cloud vs Edge computing, which statement is MOST accurate?",
+    opts: [
+      "Edge computing is strictly superior to cloud computing in all aspects",
+      "Cloud offers very high scalability but high latency; Edge offers low latency but moderate scalability",
+      "Both have the same latency characteristics",
+      "Cloud computing is being completely replaced by edge computing"
+    ],
+    ans: 1,
+    exp: "Cloud: centralized, very high scalability, high latency, high bandwidth usage. Edge: near data source, low latency, reduced bandwidth, moderate scalability. They complement each other — edge for real-time local processing, cloud for analytics, storage, and training."
+  },
+  {
+    unit: 1,
+    diff: 'easy',
+    topic: 'DS Basics',
+    q: "Which of the following is a real-world example that best demonstrates a distributed system?",
+    opts: [
+      "A single-threaded Python script",
+      "WhatsApp messaging serving billions of users across multiple servers worldwide",
+      "A local word processor like Microsoft Word",
+      "A single database on one machine"
+    ],
+    ans: 1,
+    exp: "WhatsApp operates across thousands of servers, handles billions of messages, stores data in multiple data centers, and appears as a seamless single application to users — the hallmark of a distributed system."
+  },
+
+  // ===== UNIT 2: Synchronization & Algorithms =====
+  {
+    unit: 2,
+    diff: 'easy',
+    topic: 'Lamport Clocks',
+    q: "Lamport's logical clock rule states: if event A happened before event B (A→B), then:",
+    opts: [
+      "C(A) > C(B)",
+      "C(A) = C(B)",
+      "C(A) < C(B)",
+      "There is no relationship between C(A) and C(B)"
+    ],
+    ans: 2,
+    exp: "The 'happened-before' relation (→): if A→B then C(A) < C(B). The CONVERSE is not true — C(A) < C(B) does not imply A→B (events could be concurrent). Lamport clocks only track causal relationships, not actual real time."
+  },
+  {
+    unit: 2,
+    diff: 'medium',
+    topic: 'Lamport Clocks',
+    q: "How does a process update its Lamport clock when receiving a message?",
+    opts: [
+      "Set its clock to the sender's timestamp",
+      "Set its clock to max(local clock, sender timestamp) + 1",
+      "Add the sender's timestamp to its own",
+      "Keep its own clock unchanged"
+    ],
+    ans: 1,
+    exp: "Lamport clock update on receive: C = max(C_local, C_message) + 1. This ensures the recipient's event has a higher timestamp than the sent message, preserving the happened-before property across processes."
+  },
+  {
+    unit: 2,
+    diff: 'hard',
+    topic: 'Vector Clocks',
+    q: "Vector clocks improve upon Lamport clocks because they can:",
+    opts: [
+      "Synchronize physical time across nodes",
+      "Detect causality AND determine if two events are concurrent",
+      "Work without network communication",
+      "Reduce clock drift to zero"
+    ],
+    ans: 1,
+    exp: "Lamport clocks can tell you causal order but can't detect concurrency. Vector clocks (each process maintains a vector of all clocks) can: V(A) < V(B) means A causally precedes B; if neither V(A) ≤ V(B) nor V(B) ≤ V(A), the events are concurrent."
+  },
+  {
+    unit: 2,
+    diff: 'easy',
+    topic: 'Mutual Exclusion',
+    q: "What is the purpose of mutual exclusion in distributed systems?",
+    opts: [
+      "To allow multiple processes to access the critical section simultaneously for speed",
+      "To ensure only one process accesses a shared resource (critical section) at a time",
+      "To synchronize the physical clocks of all nodes",
+      "To elect a leader among distributed nodes"
+    ],
+    ans: 1,
+    exp: "Mutual exclusion ensures serialized access to critical sections (shared resources). If process Pi is in its critical section, no other process Pj can enter theirs. Without this, concurrent updates cause data corruption, race conditions, and inconsistency."
+  },
+  {
+    unit: 2,
+    diff: 'medium',
+    topic: 'Mutual Exclusion',
+    q: "In the centralized mutual exclusion algorithm, which node controls access to the critical section?",
+    opts: [
+      "The process with the lowest ID",
+      "A designated coordinator/master process that grants permission",
+      "All processes vote collectively",
+      "The most recently joined process"
+    ],
+    ans: 1,
+    exp: "Centralized approach: one coordinator manages a queue of requests. Process wants CS → request to coordinator → coordinator grants when CS is free → process uses CS → releases to coordinator. Simple but the coordinator is a single point of failure."
+  },
+  {
+    unit: 2,
+    diff: 'hard',
+    topic: 'Mutual Exclusion',
+    q: "Ricart-Agrawala algorithm is a distributed mutual exclusion algorithm. A process can enter the critical section when:",
+    opts: [
+      "It receives permission from the coordinator",
+      "It receives OK replies from ALL other processes it sent requests to",
+      "It receives OK replies from a majority of processes",
+      "A timeout elapses after its request"
+    ],
+    ans: 1,
+    exp: "In Ricart-Agrawala (distributed/contention-based): process broadcasts REQUEST with timestamp. Others reply OK immediately if not interested, or defer if in CS or have higher priority (lower timestamp). The requester enters CS only after receiving OK from ALL n-1 others."
+  },
+  {
+    unit: 2,
+    diff: 'easy',
+    topic: 'Leader Election',
+    q: "The primary objective of a leader election algorithm in distributed systems is:",
+    opts: [
+      "To synchronize physical clocks",
+      "To elect one coordinator among non-faulty processes that all agree upon",
+      "To detect deadlocks in the system",
+      "To allocate memory across nodes"
+    ],
+    ans: 1,
+    exp: "Leader election: elect exactly one leader from among non-faulty processes, and all non-faulty processes must agree on who the leader is. The leader typically performs coordination tasks. Any process can trigger an election."
+  },
+  {
+    unit: 2,
+    diff: 'medium',
+    topic: 'Leader Election',
+    q: "In the Ring Election algorithm, a node is elected leader based on:",
+    opts: [
+      "Random selection among all nodes",
+      "The node with the largest (highest) identifier among non-faulty nodes",
+      "The node that initiated the election",
+      "The node with the most available memory"
+    ],
+    ans: 1,
+    exp: "Ring election: election messages circulate around the ring. Each node forwards the message only if the identifier in the message is larger than its own. After one full circle, the node with the largest ID wins. The list of operational nodes is circulated until it returns to the initiator."
+  },
+  {
+    unit: 2,
+    diff: 'medium',
+    topic: 'Deadlock',
+    q: "In a Wait-For Graph (WFG) for deadlock detection, a deadlock exists when:",
+    opts: [
+      "The graph has more than 10 nodes",
+      "There is a cycle in the graph",
+      "All nodes have at least one outgoing edge",
+      "The graph is disconnected"
+    ],
+    ans: 1,
+    exp: "WFG nodes = processes, directed edges = wait-for relationships. A cycle means process P1 waits for P2, P2 waits for P3, ..., Pn waits for P1 — a circular dependency = deadlock. Detection means finding this cycle in the WFG."
+  },
+  {
+    unit: 2,
+    diff: 'hard',
+    topic: 'Deadlock',
+    q: "What distinguishes AND deadlock (resource deadlock) from OR deadlock (communication deadlock)?",
+    opts: [
+      "AND deadlock occurs in cloud systems; OR deadlock in edge systems",
+      "In AND deadlock, a process needs ALL requested resources; in OR deadlock, it needs ANY ONE of the requested resources",
+      "AND deadlock requires more nodes than OR deadlock",
+      "There is no practical difference between them"
+    ],
+    ans: 1,
+    exp: "AND (resource) deadlock: process needs R1 AND R2 AND ... (all simultaneously) — typical in database transactions. OR (communication) deadlock: process waits for ANY ONE of several events. Detection algorithms differ based on the type."
+  },
+  {
+    unit: 2,
+    diff: 'easy',
+    topic: 'Consensus',
+    q: "Which of the following is NOT a required property of a consensus algorithm?",
+    opts: [
+      "Agreement — all correct nodes agree on the same value",
+      "Validity — the agreed value must be a valid proposed value",
+      "Speed — consensus must be reached in under 1 second",
+      "Termination — the algorithm must eventually terminate"
+    ],
+    ans: 2,
+    exp: "The four properties of consensus: (1) Agreement, (2) Validity, (3) Termination, (4) Fault Tolerance. Speed is not a formal requirement — consensus can be slow, especially under faults. (Note: FLP theorem proves consensus is impossible with even one fault in purely async systems!)"
+  },
+  {
+    unit: 2,
+    diff: 'hard',
+    topic: 'Paxos',
+    q: "In the Paxos consensus algorithm, what is the role of the Proposer in Phase 1?",
+    opts: [
+      "To send the final decision to learners",
+      "To send a PREPARE(n) message to acceptors and collect promises that they won't accept lower-numbered proposals",
+      "To count the number of acceptors",
+      "To directly accept the client's request"
+    ],
+    ans: 1,
+    exp: "Paxos Phase 1 (Prepare): Proposer sends PREPARE(n) where n is a sequence number. Acceptors respond with PROMISE(n, v, n') — a promise not to accept proposals numbered less than n. If majority respond, Proposer moves to Phase 2 (Accept). This prevents split-brain during leader failure."
+  },
+  {
+    unit: 2,
+    diff: 'hard',
+    topic: 'Paxos',
+    q: "Paxos can tolerate up to m failures with n processes. What is the minimum n required?",
+    opts: ["n ≥ m", "n ≥ m + 1", "n ≥ 2m + 1", "n ≥ 3m"],
+    ans: 2,
+    exp: "Paxos requires n ≥ 2m+1 processes to tolerate m failures. This ensures a majority (quorum) of non-faulty processes can always be reached. For example, to tolerate 1 failure, you need at least 3 processes; for 2 failures, at least 5."
+  },
+  {
+    unit: 2,
+    diff: 'medium',
+    topic: 'Termination Detection',
+    q: "A distributed computation has terminated when:",
+    opts: [
+      "The initiator process finishes its work",
+      "Every process is passive AND all channels are empty AND the desired postcondition is satisfied",
+      "A timeout occurs with no new messages",
+      "The leader process signals termination"
+    ],
+    ans: 1,
+    exp: "Termination detection requires all three conditions simultaneously: (a) every process is passive/idle, (b) all communication channels are empty (no messages in transit), (c) the global postcondition is satisfied. Dijkstra-Scholten algorithm detects this using a signaling mechanism."
+  },
+  {
+    unit: 2,
+    diff: 'medium',
+    topic: 'Clock Synchronization',
+    q: "Clock drift occurs because:",
+    opts: [
+      "Network cables slow down signals over time",
+      "Quartz oscillators in different computers oscillate at slightly different frequencies, causing clocks to diverge over time",
+      "Operating systems deliberately slow clocks to save power",
+      "GPS signals are not accurate enough"
+    ],
+    ans: 1,
+    exp: "Physical clocks use quartz crystal oscillators that tick at slightly different frequencies due to manufacturing variations, temperature, etc. This causes clock drift — the difference in rates — leading to increasing clock skew (the gap at any point in time). NTP and Cristian's algorithm address this."
+  },
+  {
+    unit: 2,
+    diff: 'easy',
+    topic: 'Clock Synchronization',
+    q: "Why is it dangerous to simply set a computer's clock backwards to correct it?",
+    opts: [
+      "The clock hardware doesn't allow it",
+      "It would violate the causality of events — messages might appear to arrive before they were sent",
+      "It requires root privileges",
+      "It would shut down the operating system"
+    ],
+    ans: 1,
+    exp: "Setting time backwards creates temporal paradoxes in the system: file timestamps go backwards (corrupting backups/makefiles), message ordering breaks (reply arrives 'before' request), log files become inconsistent. The fix is to slow the clock gradually (slewing) until it syncs, never going backwards."
+  },
+  {
+    unit: 2,
+    diff: 'hard',
+    topic: 'Global State',
+    q: "The Chandy-Lamport snapshot algorithm is used to:",
+    opts: [
+      "Elect a leader in a distributed system",
+      "Record a consistent global state of a distributed system without halting it",
+      "Detect network partitions",
+      "Synchronize physical clocks across all nodes"
+    ],
+    ans: 1,
+    exp: "Chandy-Lamport: records a consistent global snapshot (global state + channel states) without stopping the system. Key insight: marker messages separate 'before' from 'after' the snapshot. Used for checkpoint/recovery, deadlock detection, and distributed debugging."
+  },
+  {
+    unit: 2,
+    diff: 'easy',
+    topic: 'Mutual Exclusion',
+    q: "Token-based mutual exclusion ensures only one process can enter the critical section because:",
+    opts: [
+      "Only one token exists in the system and the process holding the token has permission",
+      "A central server issues tickets to waiting processes",
+      "Processes take turns in a fixed predefined schedule",
+      "The process with the highest priority always gets access"
+    ],
+    ans: 0,
+    exp: "Token-based (e.g., token ring): exactly one token circulates in the system. Only the process holding the token can enter the critical section. After use, it passes the token to the next process. Advantage: no starvation. Disadvantage: token loss requires recovery."
+  },
+  {
+    unit: 2,
+    diff: 'medium',
+    topic: 'Consensus',
+    q: "Paxos is more fault-tolerant than 2PC (Two-Phase Commit) primarily because:",
+    opts: [
+      "Paxos is faster than 2PC",
+      "Paxos is partition-tolerant and uses majority quorums, so it avoids blocking on single coordinator failure",
+      "Paxos uses less network bandwidth",
+      "Paxos was designed more recently than 2PC"
+    ],
+    ans: 1,
+    exp: "2PC blocks if the coordinator crashes after Phase 1 — participants must wait indefinitely. Paxos uses majority quorums and multiple proposers — if a leader crashes, a new one takes over. Paxos also handles network partitions better because majority-based decisions prevent split-brain inconsistencies."
+  },
+  {
+    unit: 2,
+    diff: 'medium',
+    topic: 'Deadlock',
+    q: "What are the four necessary conditions for a deadlock to occur?",
+    opts: [
+      "Starvation, circular wait, preemption, sharing",
+      "Mutual exclusion, hold and wait, no preemption, circular wait",
+      "Synchronization, buffering, partitioning, blocking",
+      "Livelock, starvation, deadlock, preemption"
+    ],
+    ans: 1,
+    exp: "Coffman conditions (all four must hold simultaneously): (1) Mutual exclusion — resources non-shareable, (2) Hold and wait — process holds resources while waiting for more, (3) No preemption — resources can't be forcibly taken, (4) Circular wait — cycle of processes each waiting for the next."
+  },
+
+  // ===== UNIT 3: Consistency, Fault Tolerance & DFS =====
+  {
+    unit: 3,
+    diff: 'easy',
+    topic: 'Consistency Models',
+    q: "Replication in distributed systems is primarily used for:",
+    opts: [
+      "Reducing system complexity",
+      "Improving performance, availability, scalability, and security against attacks",
+      "Eliminating the need for consistency protocols",
+      "Reducing the number of servers needed"
+    ],
+    ans: 1,
+    exp: "4 reasons for replication: (1) Performance — access nearby copies, (2) Availability — mask server/network failures, (3) Scalability — distribute load across replicas, (4) Security — majority of honest replicas can outvote malicious ones."
+  },
+  {
+    unit: 3,
+    diff: 'medium',
+    topic: 'Consistency Models',
+    q: "Data-centric consistency models define correctness from whose perspective?",
+    opts: [
+      "The individual client's view of their own operations",
+      "The data store's view — rules about how replicated data stores must behave globally",
+      "The network administrator's perspective",
+      "The database vendor's implementation guidelines"
+    ],
+    ans: 1,
+    exp: "Data-centric consistency models (e.g., strict, sequential, causal, eventual) define global rules for the data store about how all reads and writes across all processes must behave. Client-centric models (e.g., monotonic read, read-your-writes) define guarantees from a single client's perspective."
+  },
+  {
+    unit: 3,
+    diff: 'hard',
+    topic: 'Consistency Models',
+    q: "Which consistency model guarantees that if operation A causally precedes B, any process that sees B has also seen A?",
+    opts: [
+      "Strict consistency",
+      "Sequential consistency",
+      "Causal consistency",
+      "Eventual consistency"
+    ],
+    ans: 2,
+    exp: "Causal consistency: writes that are causally related must be seen in order by all processes. Concurrent writes may be seen in any order. Strict consistency (strongest): all reads return most recent write globally. Sequential: all processes see same order. Eventual (weakest): replicas converge eventually."
+  },
+  {
+    unit: 3,
+    diff: 'medium',
+    topic: 'Fault Tolerance',
+    q: "What is the difference between Availability and Reliability in distributed systems?",
+    opts: [
+      "They are the same thing expressed differently",
+      "Availability = probability system works at a given instant; Reliability = how long it works without interruption",
+      "Reliability = probability system works at a given instant; Availability = how long it works",
+      "Both measure the same MTTF metric"
+    ],
+    ans: 1,
+    exp: "Availability = MTTF/(MTTF+MTTR) — probability the system is up RIGHT NOW. Reliability — how long before the next failure. Example: system down 1ms/hour: 99.9999% available but unreliable (fails every hour). System down 2 weeks/August: 96% available but reliable (rarely fails)."
+  },
+  {
+    unit: 3,
+    diff: 'easy',
+    topic: 'Fault Tolerance',
+    q: "A transient failure is characterized by:",
+    opts: [
+      "Requiring hardware replacement to fix",
+      "Persisting until explicitly repaired",
+      "Occurring temporarily and often disappearing upon retry or reboot",
+      "Only occurring in cloud systems"
+    ],
+    ans: 2,
+    exp: "Transient failures (soft failures/Heisenbugs): occur temporarily under unlikely conditions (race conditions, frozen UI). Going away on retry/reboot. Persistent failures: hardware damage, software bugs, crashed disks — need explicit repair. MTTF and MTTR measure failure and repair durations."
+  },
+  {
+    unit: 3,
+    diff: 'hard',
+    topic: 'Fault Tolerance',
+    q: "Two-Phase Commit (2PC) has a critical weakness known as the 'blocking problem.' When does this occur?",
+    opts: [
+      "When more than half the participants vote to abort",
+      "When the coordinator crashes after sending PREPARE but before the COMMIT phase completes",
+      "When network latency exceeds 1 second",
+      "When participants disagree on the transaction value"
+    ],
+    ans: 1,
+    exp: "2PC blocking: if coordinator crashes after PREPARE (Phase 1) but before COMMIT/ABORT (Phase 2), participants that voted YES are stuck — they've locked resources but don't know if they should commit or abort. They must wait for coordinator recovery. 3PC and Paxos solve this with additional phases."
+  },
+  {
+    unit: 3,
+    diff: 'medium',
+    topic: 'DFS',
+    q: "In the Google File System (GFS), large files are divided into fixed-size chunks stored across multiple servers. What is a primary benefit of this approach?",
+    opts: [
+      "It reduces the need for backup",
+      "It enables parallel access from multiple clients and fault tolerance through replication of chunks",
+      "It eliminates the need for a master node",
+      "It makes files smaller on disk"
+    ],
+    ans: 1,
+    exp: "GFS chunk design: large files split into 64MB chunks, each replicated on multiple chunkservers (default 3x). Benefits: (1) parallel reads/writes for throughput, (2) fault tolerance via replication, (3) load balancing. Master tracks metadata; actual data flows directly between clients and chunkservers."
+  },
+  {
+    unit: 3,
+    diff: 'medium',
+    topic: 'DFS',
+    q: "HDFS (Hadoop Distributed File System) is optimized for:",
+    opts: [
+      "Low-latency random access to small files",
+      "High-throughput sequential access to very large files (batch processing workloads)",
+      "Real-time transactional databases",
+      "Storing millions of tiny configuration files"
+    ],
+    ans: 1,
+    exp: "HDFS is designed for: large files (gigabytes to terabytes), sequential access (MapReduce batch jobs), write-once-read-many workloads. It's NOT suitable for: low-latency access, random reads/writes, many small files (NameNode metadata overhead), or real-time processing."
+  },
+  {
+    unit: 3,
+    diff: 'easy',
+    topic: 'MapReduce',
+    q: "In the MapReduce programming model, what do the Map and Reduce phases do respectively?",
+    opts: [
+      "Map stores data; Reduce retrieves it",
+      "Map transforms input key-value pairs into intermediate pairs; Reduce aggregates values with the same key",
+      "Map distributes tasks; Reduce collects results from nodes",
+      "Map encrypts data; Reduce decrypts it"
+    ],
+    ans: 1,
+    exp: "MapReduce: Map(k1,v1) → list(k2,v2): transforms each input record independently (parallelizable). The framework groups all values by key. Reduce(k2, list(v2)) → list(v3): aggregates/summarizes grouped values. Classic example: word count — Map emits (word,1) for each word; Reduce sums counts per word."
+  },
+  {
+    unit: 3,
+    diff: 'hard',
+    topic: 'Consistency Models',
+    q: "A Content Delivery Network (CDN) is an example of replication for which purpose?",
+    opts: [
+      "Security against malicious attacks",
+      "Improving performance by placing data closer to end users",
+      "Enabling write operations across multiple regions simultaneously",
+      "Deadlock prevention"
+    ],
+    ans: 1,
+    exp: "CDNs replicate content at geographically distributed edge servers. When you access Netflix from Chennai, you get content from a nearby CDN server in India rather than a data center in the USA. This reduces latency and bandwidth costs while improving user experience."
+  },
+  {
+    unit: 3,
+    diff: 'medium',
+    topic: 'Fault Tolerance',
+    q: "Which type of failure does a Byzantine fault model describe?",
+    opts: [
+      "A node crashing and becoming completely silent",
+      "A node that fails by sending arbitrary, incorrect, or malicious messages to other nodes",
+      "Network partitions that isolate nodes",
+      "Clock synchronization failures"
+    ],
+    ans: 1,
+    exp: "Byzantine faults (Byzantine generals problem): faulty nodes can behave arbitrarily — sending wrong values, sending different values to different nodes, or acting maliciously. Much harder to handle than crash-stop failures (where nodes just stop responding). BFT requires n ≥ 3f+1 nodes to tolerate f Byzantine faults."
+  },
+  {
+    unit: 3,
+    diff: 'easy',
+    topic: 'DFS',
+    q: "What is the primary function of the NameNode in HDFS?",
+    opts: [
+      "To store actual file data blocks",
+      "To execute MapReduce jobs",
+      "To maintain the filesystem metadata — directory tree, file-to-block mapping, block locations",
+      "To replicate data across DataNodes"
+    ],
+    ans: 2,
+    exp: "HDFS NameNode: the master server holding all filesystem metadata in RAM (namespace, block locations, replication info). DataNodes: store actual data blocks. Since NameNode is a single point of failure, HDFS 2.x added High Availability with a standby NameNode."
+  },
+  {
+    unit: 3,
+    diff: 'hard',
+    topic: 'Consistency Models',
+    q: "The 'read-your-writes' consistency guarantee in client-centric consistency means:",
+    opts: [
+      "All processes can read each other's writes instantly",
+      "A process always sees the effects of its own previous write operations in subsequent reads",
+      "Writes are immediately visible to all replicas",
+      "The most recently written value is always returned"
+    ],
+    ans: 1,
+    exp: "Read-your-writes is a client-centric guarantee: after you write a value, your subsequent reads (even to different replicas) will always return that value or a newer one. Without this, you might post on social media and then not see your own post — frustrating! Used in session consistency models."
+  },
+  {
+    unit: 3,
+    diff: 'medium',
+    topic: 'Fault Tolerance',
+    q: "Checkpointing in distributed systems is used to:",
+    opts: [
+      "Monitor CPU usage across nodes",
+      "Save the system state periodically so recovery can restart from the checkpoint rather than the beginning",
+      "Synchronize clocks between nodes",
+      "Detect Byzantine faults"
+    ],
+    ans: 1,
+    exp: "Checkpointing: periodically save process state to stable storage. On failure, roll back to the last checkpoint rather than restarting from scratch. Challenge in distributed systems: coordinated checkpointing (all processes must take snapshots at consistent global states) vs. uncoordinated (risk of domino effect rollback)."
+  },
+  {
+    unit: 3,
+    diff: 'easy',
+    topic: 'DFS',
+    q: "HBase (built on HDFS) is best described as a:",
+    opts: [
+      "Relational SQL database with ACID transactions",
+      "Distributed, scalable, sparse big data store modeled after Google Bigtable",
+      "In-memory cache system for real-time data",
+      "File archival system for cold storage"
+    ],
+    ans: 1,
+    exp: "HBase is an open-source implementation of Google Bigtable — a distributed, column-family-oriented NoSQL database running on top of HDFS. It provides random, real-time read/write access to large datasets, filling the gap that HDFS alone (sequential access only) leaves."
+  },
+  {
+    unit: 3,
+    diff: 'hard',
+    topic: 'DFS',
+    q: "Apache Spark improves upon MapReduce primarily by:",
+    opts: [
+      "Using HDFS instead of local disks",
+      "Keeping intermediate results in memory (RDDs) instead of writing to disk between stages",
+      "Supporting SQL queries only",
+      "Requiring fewer nodes than MapReduce"
+    ],
+    ans: 1,
+    exp: "MapReduce: reads from HDFS, processes, writes intermediate results to HDFS, reads again for reduce — very I/O intensive. Spark: keeps data in memory as RDDs (Resilient Distributed Datasets). RDDs are immutable, partitioned, and can be rebuilt on failure from lineage. 10-100x faster for iterative algorithms like ML."
+  },
+  {
+    unit: 3,
+    diff: 'medium',
+    topic: 'Consistency Models',
+    q: "Eventual consistency means:",
+    opts: [
+      "The system is immediately consistent after every write",
+      "All replicas will converge to the same value eventually if no new writes occur",
+      "The system is consistent only during low-traffic periods",
+      "Reads always return the most recently written value"
+    ],
+    ans: 1,
+    exp: "Eventual consistency (weakest model): if no new writes occur, all replicas will eventually converge to the same value. Reads may return stale data in the interim. Used by DNS, many NoSQL databases (DynamoDB, Cassandra default). The trade-off is high availability and partition tolerance (CAP theorem)."
+  },
+  {
+    unit: 3,
+    diff: 'hard',
+    topic: 'DFS',
+    q: "In Google File System (GFS), the master node stores which information?",
+    opts: [
+      "All the actual file data",
+      "Namespace, file-to-chunk mapping, and chunk locations (but not chunk data)",
+      "Only the directory tree structure",
+      "Network topology information"
+    ],
+    ans: 1,
+    exp: "GFS master stores: (1) file and directory namespace, (2) mapping from files to chunks (64MB blocks), (3) locations of each chunk's replicas across chunkservers. All kept in memory for speed. Actual data goes directly between clients and chunkservers to avoid master becoming a bottleneck."
+  }
+];
+
+// ==================== FLASHCARD DATA ====================
+
+const flashcards = [
+  { term: "Distributed System", def: "A collection of independent computers that appear to users as a single coherent system (Tanenbaum). Key properties: transparency, scalability, fault tolerance." },
+  { term: "Clock Skew", def: "The difference in time between two clocks at a single point in time. Caused by clock drift (different oscillator frequencies). Requires clock synchronization protocols." },
+  { term: "Clock Drift", def: "The rate at which a clock deviates from the true time. Quartz oscillators vibrate at slightly different frequencies, causing clocks to gradually diverge." },
+  { term: "Lamport Clock", def: "A logical clock where: (1) increment on each internal event, (2) attach timestamp to each message sent, (3) on receive: clock = max(local, msg_clock) + 1. If A→B then C(A) < C(B)." },
+  { term: "Vector Clock", def: "Each process maintains a vector of clocks for all processes. Detects causality AND concurrency. V(A) < V(B) means A causally precedes B. Used to track causal history of events." },
+  { term: "Happened-Before (→)", def: "Lamport's ordering: A→B if (1) A and B are in same process and A occurs first, (2) A is send and B is the corresponding receive, (3) transitivity. Concurrent events: neither A→B nor B→A." },
+  { term: "Mutual Exclusion", def: "Ensures only one process accesses a critical section at a time. Algorithms: Centralized (coordinator), Distributed/Ricart-Agrawala (all-OK needed), Token-based (pass token)." },
+  { term: "Critical Section", def: "A code region accessing shared resources that must be executed by only one process at a time. Example: updating a shared database record or sending a control signal to an I/O device." },
+  { term: "Leader Election", def: "Algorithm to elect one coordinator from non-faulty processes, with all non-faulty processes agreeing on the choice. Algorithms: Bully (highest ID), Ring. Triggered when current leader fails." },
+  { term: "Bully Algorithm", def: "Leader election: process with highest ID wins. Process P sends ELECTION to all higher-ID processes. If no response, P becomes leader. If higher process responds, it takes over election." },
+  { term: "Ring Election Algorithm", def: "Processes arranged in a ring. Any node triggers election. Messages circulate; node only forwards if msg ID > its own. After full circle, largest ID wins. Suitable for unidirectional ring topology." },
+  { term: "Paxos", def: "Consensus algorithm by Lamport. 3 roles: Proposer, Acceptor, Learner. Phase 1: Prepare/Promise. Phase 2: Accept. Majority quorum. Requires n ≥ 2m+1 for m failures. Partition-tolerant." },
+  { term: "Two-Phase Commit (2PC)", def: "Atomic commit protocol. Phase 1: coordinator sends PREPARE, collects votes. Phase 2: if all YES → COMMIT else ABORT. Weakness: blocks if coordinator crashes after Phase 1." },
+  { term: "Deadlock", def: "Circular waiting: P1 waits for resource held by P2, P2 waits for resource held by P1. Four conditions: Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait. Detected via Wait-For Graph (WFG)." },
+  { term: "Wait-For Graph (WFG)", def: "Nodes = processes, directed edges = wait-for relationships. A cycle in the WFG indicates a deadlock. In distributed systems, no single process can see the complete WFG." },
+  { term: "Termination Detection", def: "Detecting when a distributed computation has finished: (a) all processes are passive, (b) all channels are empty, (c) postcondition satisfied. Dijkstra-Scholten algorithm uses signal/ack messages." },
+  { term: "Chandy-Lamport Snapshot", def: "Algorithm to record consistent global state without halting the system. Uses marker messages to separate pre/post snapshot events. Used for checkpointing, deadlock detection, debugging." },
+  { term: "Consistency Model", def: "Contract between the data store and processes, defining what values reads can legally return given a history of writes. Spectrum: Strict (strongest) → Sequential → Causal → Eventual (weakest)." },
+  { term: "Eventual Consistency", def: "Weakest consistency: if no new writes occur, all replicas eventually converge to the same value. Reads may return stale data. Used in DNS, DynamoDB, Cassandra. Highly available, partition tolerant." },
+  { term: "Causal Consistency", def: "Writes causally related must be seen in the same order by all processes. Concurrent writes can be seen in any order. Stronger than eventual but weaker than sequential consistency." },
+  { term: "IaaS / PaaS / SaaS", def: "Cloud service models: IaaS (Infrastructure: VMs, storage — e.g., AWS EC2), PaaS (Platform: dev environment — e.g., Google App Engine), SaaS (Software: complete apps — e.g., Google Docs)." },
+  { term: "Edge Computing", def: "Processing data near the source rather than in a distant cloud. Benefits: low latency, reduced bandwidth, better reliability. Used in autonomous vehicles, IoT, smart cities, real-time healthcare." },
+  { term: "Fog Computing", def: "An intermediate layer between edge devices and the cloud (coined by Cisco). Extends cloud capabilities to the network edge. Handles time-sensitive tasks locally; sends less urgent data to cloud." },
+  { term: "Fault Tolerance", def: "Property enabling a system to continue operating despite failures. Key metrics: MTTF (Mean Time To Failure), MTTR (Mean Time To Repair). Availability = MTTF / (MTTF + MTTR)." },
+  { term: "Byzantine Fault", def: "A node fails by sending arbitrary/incorrect/malicious messages. Hardest failure type. BFT requires n ≥ 3f+1 to tolerate f Byzantine faults. Named after Byzantine Generals Problem by Lamport." },
+  { term: "Replication", def: "Storing multiple copies of data at different nodes. Reasons: (1) Performance, (2) Availability, (3) Scalability, (4) Security. Challenge: keeping replicas consistent." },
+  { term: "HDFS (Hadoop DFS)", def: "Distributed file system for big data. NameNode (master: metadata), DataNodes (actual data blocks), default 3x replication. Optimized for large sequential reads — batch processing (MapReduce)." },
+  { term: "MapReduce", def: "Programming model for large-scale data processing. Map(k1,v1)→list(k2,v2): transforms records. Reduce(k2,list(v2))→list(v3): aggregates. Example: word count. Runs on HDFS." },
+  { term: "Apache Spark / RDDs", def: "Faster alternative to MapReduce. Keeps data in-memory as RDDs (Resilient Distributed Datasets — immutable, partitioned collections with lineage for fault recovery). 10-100x faster for iterative algorithms." },
+  { term: "GFS (Google File System)", def: "Proprietary DFS for Google's web-scale workloads. Files split into 64MB chunks, 3x replicated on chunkservers. Master holds metadata. Clients contact master for metadata, then directly access chunkservers." }
+];
+
+// ==================== GAME STATE ====================
+
+let state = {
+  unit: 0,
+  mode: 'quiz',
+  questions: [],
+  current: 0,
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  answered: false,
+  history: [],
+  timer: null,
+  timeLeft: 30,
+  fcIndex: 0,
+  fcFlipped: false
+};
+
+// ==================== SCREEN NAV ====================
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function selectUnit(unit) {
+  state.unit = unit;
+  const titles = ['All Units — Full Exam', 'Unit I: Foundations & Communication', 'Unit II: Synchronization & Algorithms', 'Unit III: Consistency, Fault Tolerance & DFS'];
+  document.getElementById('mode-unit-title').textContent = titles[unit];
+  showScreen('mode');
+}
+
+function startMode(mode) {
+  state.mode = mode;
+
+  if (mode === 'flash') {
+    // Flashcard mode
+    state.fcIndex = 0;
+    state.fcFlipped = false;
+    updateFlashcard();
+    showScreen('flash');
+    return;
+  }
+
+  // Build question set
+  let pool = state.unit === 0 ? [...questions] : questions.filter(q => q.unit === state.unit);
+  
+  // Shuffle
+  pool = pool.sort(() => Math.random() - 0.5);
+  
+  // Limit by mode
+  if (mode === 'quiz') pool = pool.slice(0, 10);
+  else if (mode === 'timed') pool = pool.slice(0, 20);
+  // 'all' uses full pool
+
+  state.questions = pool;
+  state.current = 0;
+  state.score = 0;
+  state.streak = 0;
+  state.bestStreak = 0;
+  state.history = [];
+
+  showScreen('quiz');
+  renderQuestion();
+}
+
+// ==================== QUESTION RENDERING ====================
+
+function renderQuestion() {
+  const q = state.questions[state.current];
+  const total = state.questions.length;
+  state.answered = false;
+
+  // HUD
+  document.getElementById('hud-score').textContent = state.score;
+  document.getElementById('hud-streak').textContent = '🔥 ' + state.streak;
+  document.getElementById('hud-qnum').textContent = (state.current + 1) + '/' + total;
+  document.getElementById('hud-progress').style.width = (state.current / total * 100) + '%';
+
+  // Hide timer ring if no timer
+  const showTimer = (state.mode === 'quiz' || state.mode === 'timed');
+  document.getElementById('timer-ring').style.display = showTimer ? 'block' : 'none';
+
+  // Unit badge
+  const unitBadge = document.getElementById('q-unit-badge');
+  unitBadge.textContent = 'Unit ' + q.unit + ' — ' + q.topic;
+  unitBadge.className = 'q-badge unit' + q.unit;
+
+  // Difficulty badge
+  const diffBadge = document.getElementById('q-diff-badge');
+  diffBadge.textContent = q.diff.charAt(0).toUpperCase() + q.diff.slice(1);
+  diffBadge.className = 'q-diff ' + q.diff;
+
+  document.getElementById('q-number').textContent = 'Q' + (state.current + 1);
+  document.getElementById('question-text').textContent = q.q;
+
+  // Options
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+
+  // Next button
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.className = 'next-btn';
+  nextBtn.textContent = (state.current + 1 >= state.questions.length) ? 'See Results 🎯' : 'Next Question →';
+
+  // Timer
+  if (showTimer) {
+    startTimer(state.mode === 'timed' ? 20 : 30);
+  }
+}
+
+function selectAnswer(idx) {
+  if (state.answered) return;
+  state.answered = true;
+
+  if (state.mode === 'quiz' || state.mode === 'timed') {
+    clearTimer();
+  }
+
+  const q = state.questions[state.current];
+  const btns = document.querySelectorAll('.option-btn');
+  const correct = q.ans;
+
+  btns.forEach(b => b.disabled = true);
+
+  if (idx === correct) {
+    btns[idx].classList.add('correct');
+    state.score += getDiffPoints(q.diff);
+    state.streak++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    document.getElementById('hud-score').textContent = state.score;
+    document.getElementById('hud-streak').textContent = '🔥 ' + state.streak;
+    showFeedback(true, q.exp);
+    state.history.push({ q, chosen: idx, correct: true });
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[correct].classList.add('reveal');
+    state.streak = 0;
+    document.getElementById('hud-streak').textContent = '🔥 0';
+    showFeedback(false, q.exp);
+    state.history.push({ q, chosen: idx, correct: false });
+  }
+
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function getDiffPoints(diff) {
+  return diff === 'easy' ? 1 : diff === 'medium' ? 2 : 3;
+}
+
+function showFeedback(correct, exp) {
+  const fb = document.getElementById('feedback-box');
+  const title = document.getElementById('feedback-title');
+  const body = document.getElementById('feedback-body');
+
+  fb.className = 'feedback-box show ' + (correct ? 'correct' : 'wrong');
+  title.innerHTML = correct ? '✅ Correct!' : '❌ Incorrect';
+  body.textContent = exp;
+}
+
+function nextQuestion() {
+  state.current++;
+  if (state.current >= state.questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+    window.scrollTo(0, 0);
+  }
+}
+
+function confirmExit() {
+  if (confirm('Quit this session? Your progress will be lost.')) {
+    clearTimer();
+    showScreen('home');
+  }
+}
+
+// ==================== TIMER ====================
+
+function startTimer(seconds) {
+  state.timeLeft = seconds;
+  updateTimerDisplay();
+
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    updateTimerDisplay();
+
+    if (state.timeLeft <= 0) {
+      clearTimer();
+      // Auto-timeout: mark wrong
+      if (!state.answered) {
+        state.answered = true;
+        const q = state.questions[state.current];
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach(b => b.disabled = true);
+        btns[q.ans].classList.add('reveal');
+        state.streak = 0;
+        document.getElementById('hud-streak').textContent = '🔥 0';
+        showFeedback(false, '⏰ Time\'s up! ' + q.exp);
+        state.history.push({ q, chosen: -1, correct: false });
+        document.getElementById('next-btn').classList.add('show');
+      }
+    }
+  }, 1000);
+}
+
+function clearTimer() {
+  if (state.timer) {
+    clearInterval(state.timer);
+    state.timer = null;
+  }
+}
+
+function updateTimerDisplay() {
+  const total = state.mode === 'timed' ? 20 : 30;
+  const frac = state.timeLeft / total;
+  const circumference = 138.2;
+  const offset = circumference * (1 - frac);
+
+  const fill = document.getElementById('timer-fill');
+  fill.style.strokeDashoffset = offset;
+
+  const textEl = document.getElementById('timer-text');
+  textEl.textContent = state.timeLeft;
+
+  if (frac > 0.5) {
+    fill.style.stroke = 'var(--accent)';
+    textEl.style.color = 'var(--accent)';
+  } else if (frac > 0.25) {
+    fill.style.stroke = 'var(--warn)';
+    textEl.style.color = 'var(--warn)';
+  } else {
+    fill.style.stroke = 'var(--danger)';
+    textEl.style.color = 'var(--danger)';
+  }
+}
+
+// ==================== RESULTS ====================
+
+function showResults() {
+  clearTimer();
+  showScreen('results');
+
+  const total = state.questions.length;
+  const correct = state.history.filter(h => h.correct).length;
+  const wrong = total - correct;
+  const pct = Math.round(correct / total * 100);
+
+  // Score ring animation
+  setTimeout(() => {
+    const circumference = 345.6;
+    const offset = circumference * (1 - pct / 100);
+    const ring = document.getElementById('result-ring');
+    ring.style.strokeDashoffset = offset;
+
+    // Color based on score
+    if (pct >= 80) ring.style.stroke = 'var(--accent3)';
+    else if (pct >= 60) ring.style.stroke = 'var(--warn)';
+    else ring.style.stroke = 'var(--danger)';
+  }, 100);
+
+  document.getElementById('result-pct').textContent = pct + '%';
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-streak').textContent = state.bestStreak;
+
+  // Grade
+  let grade, sub;
+  if (pct >= 90) { grade = '🏆 Excellent! Exam-ready!'; sub = 'Outstanding performance. You have mastered the concepts.'; }
+  else if (pct >= 75) { grade = '⭐ Great work!'; sub = 'You\'re well-prepared. Review the wrong answers to ace the exam.'; }
+  else if (pct >= 60) { grade = '📈 Good effort'; sub = 'Solid foundation. Focus on your weak areas before the exam.'; }
+  else if (pct >= 40) { grade = '📚 Keep practicing'; sub = 'Review the material and try again. Use flashcards for key terms.'; }
+  else { grade = '💪 Don\'t give up!'; sub = 'Go through your lecture notes and come back. You can do this!'; }
+
+  document.getElementById('result-grade').textContent = grade;
+  document.getElementById('result-sub').textContent = sub;
+
+  if (pct >= 80) launchConfetti();
+}
+
+function reviewAnswers() {
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+
+  state.history.forEach((h, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (h.correct ? 'r-correct' : 'r-wrong');
+
+    const icon = h.correct ? '✅' : '❌';
+    const chosenText = h.chosen === -1 ? 'No answer (timeout)' : letters[h.chosen] + ': ' + h.q.opts[h.chosen];
+
+    div.innerHTML = `
+      <div class="review-q">${icon} Q${i+1}: ${h.q.q}</div>
+      <div class="review-answers">
+        ${h.correct ? '' : `<div class="review-user">Your answer: ${chosenText}</div>`}
+        <div class="review-correct-a">✓ Correct: ${letters[h.q.ans]}: ${h.q.opts[h.q.ans]}</div>
+        <div class="review-exp">${h.q.exp}</div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+
+  showScreen('review');
+}
+
+// ==================== FLASHCARDS ====================
+
+function updateFlashcard() {
+  const card = flashcards[state.fcIndex];
+  document.getElementById('fc-term').textContent = card.term;
+  document.getElementById('fc-definition').textContent = card.def;
+  document.getElementById('fc-counter').textContent = (state.fcIndex + 1) + ' / ' + flashcards.length;
+
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('flipped');
+  state.fcFlipped = false;
+}
+
+function flipCard() {
+  state.fcFlipped = !state.fcFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', state.fcFlipped);
+}
+
+function fcNext() {
+  state.fcIndex = (state.fcIndex + 1) % flashcards.length;
+  updateFlashcard();
+}
+
+function fcPrev() {
+  state.fcIndex = (state.fcIndex - 1 + flashcards.length) % flashcards.length;
+  updateFlashcard();
+}
+
+// ==================== CONFETTI ====================
+
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.style.display = 'block';
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const pieces = Array.from({length: 120}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height - canvas.height,
+    w: Math.random() * 12 + 4,
+    h: Math.random() * 6 + 3,
+    vx: Math.random() * 2 - 1,
+    vy: Math.random() * 3 + 2,
+    color: ['#00e5ff', '#7c3aed', '#10b981', '#f59e0b', '#e879f9'][Math.floor(Math.random() * 5)],
+    rot: Math.random() * 360,
+    vr: Math.random() * 4 - 2
+  }));
+
+  let frame = 0;
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 180) requestAnimationFrame(animate);
+    else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.style.display = 'none'; }
+  }
+  animate();
+}
+</script>
+</body>
+</html>
